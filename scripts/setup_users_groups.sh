@@ -43,6 +43,8 @@ for department in "${!DEPARTMENT_USERS[@]}"; do
     if id "$username" >/dev/null 2>&1; then
       log "User already exists: ${username}"
     else
+      # Create a home directory and Bash login shell; use employees as the primary group.
+      # useradd does not set a password, so set one separately with passwd when needed.
       useradd --create-home --shell /bin/bash --gid "$COMMON_GROUP" "$username"
       log "Created user: ${username}"
     fi

@@ -1,44 +1,44 @@
-# TechNova Solutions — Linux User & Group Administration
+# TechNova Solutions — Linux User, Group, and Permissions Setup
 
-مشروع تدريبي لإعداد **5 حسابات اختبارية** ومجموعات الأقسام الأربعة على Ubuntu، مع مجلدات مشتركة بصلاحيات Linux مناسبة وتوثيق عربي للسكربت واختباراته.
+An educational Ubuntu project that provisions **five sample employee accounts**, four department groups, and department directories with controlled Linux permissions. It includes a Bash automation script, an English command walkthrough, and practical tests.
 
-> السكربت لا ينشئ كلمات مرور ولا ينفّذ نفسه تلقائيًا. راجعه أولًا، ثم شغّله يدويًا على Ubuntu تجريبي بصلاحيات `sudo`. لا تشغّله على جهاز إنتاج دون مراجعة سياسة الحسابات والصلاحيات.
+> Review the script before running it. Run it manually on a disposable Ubuntu VM or training machine with `sudo`. It does not set passwords or run automatically. Do not use it in production without reviewing the account and access policies.
 
-## الحسابات التجريبية
+## Sample accounts
 
-| القسم | المجموعة | الحسابات |
+| Department | Group | Sample accounts |
 |---|---|---|
-| تقنية المعلومات | `it` | `technova_it01`, `technova_it02` |
-| الموارد البشرية | `hr` | `technova_hr01` |
-| المالية | `finance` | `technova_finance01` |
-| التسويق | `marketing` | `technova_marketing01` |
+| Information Technology | `it` | `technova_it01`, `technova_it02` |
+| Human Resources | `hr` | `technova_hr01` |
+| Finance | `finance` | `technova_finance01` |
+| Marketing | `marketing` | `technova_marketing01` |
 
-المجموعة الأساسية للحسابات هي `employees`، وتضاف مجموعة القسم كمجموعة تكميلية؛ بذلك تُستخدم المجموعة القسمية للوصول إلى مجلد القسم. الأسماء أمثلة تعليمية وليست أسماء موظفين فعلية.
+Each account has `employees` as its primary group and its department as a supplementary group. These are training placeholders, not real employee names.
 
-## الملفات
+## Project files
 
-- `scripts/setup_users_groups.sh` — إعداد المجموعات والحسابات وعضوية الأقسام ومجلدات المشاركة.
-- `docs/IMPLEMENTATION_AR.md` — شرح الأوامر والصلاحيات، خطوات التشغيل والتحقق، ومقارنة بنهج أكثر تقييدًا.
-- `docs/TESTING_AR.md` — قائمة تحقق عملية لتجربة السكربت واختبار صلاحيات القراءة والكتابة.
+- `scripts/setup_users_groups.sh` — creates groups and accounts, adds department memberships, and prepares shared department directories.
+- `docs/IMPLEMENTATION_EN.md` — explains the commands, permissions, code comments, implementation, and stricter alternatives.
+- `docs/TESTING_EN.md` — practical validation and permission-testing checklist.
 
-## التشغيل على Ubuntu تجريبي
+## Run on Ubuntu
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/Salsabil-Ofl/technova-linux-admin.git
 cd technova-linux-admin
 bash -n scripts/setup_users_groups.sh
 sudo ./scripts/setup_users_groups.sh
 ```
 
-المسار الافتراضي للمجلدات هو `/srv/technova`. يمكن تغييره عند التشغيل، مثلًا:
+The default directory root is `/srv/technova`. To use another location:
 
 ```bash
 sudo COMPANY_ROOT=/opt/technova ./scripts/setup_users_groups.sh
 ```
 
-بعدها عيّني كلمات المرور تفاعليًا لكل حساب مطلوب باستخدام `sudo passwd USERNAME`. لا تُخزّنيها في Git أو في السكربت.
+Set passwords interactively according to the lab policy, for example `sudo passwd technova_it01`. Never commit passwords or other secrets.
 
-## التحقق
+## Verify
 
 ```bash
 getent group employees it hr finance marketing
@@ -47,9 +47,9 @@ id technova_it02
 id technova_hr01
 id technova_finance01
 id technova_marketing01
-ls -ld /srv/technova/*
+stat -c '%A %a %U:%G %n' /srv/technova/*
 ```
 
-## حدود هذا التسليم
+## Scope note
 
-يركز هذا المستودع على إدارة المستخدمين والمجموعات والصلاحيات الواردة في طلبك. ملف التكليف المرفق يشمل أيضًا إدارة الملفات والنسخ الاحتياطي ومراقبة النظام والتوثيق العملي المصوّر؛ هذه العناصر ليست مُنفذة في هذا الجزء.
+This repository implements the requested user/group administration and permissions portion. The attached course brief also asks for file operations, searching, backups, system monitoring, and screenshots. Those additional parts are not represented as completed by this repository.
