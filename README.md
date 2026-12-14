@@ -50,6 +50,10 @@ id technova_marketing01
 stat -c '%A %a %U:%G %n' /srv/technova/*
 ```
 
+## Networking project
+
+The Cisco Packet Tracer project and its separate networking guide are in [`networking/`](networking/NETWORKING.md). The supplied `cisco1.pkt` file is included unchanged; inspect its actual topology in Packet Tracer before documenting device or addressing details.
+
 ## Scope note
 
 This repository implements the requested user/group administration and permissions portion. The attached course brief also asks for file operations, searching, backups, system monitoring, and screenshots. Those additional parts are not represented as completed by this repository.
