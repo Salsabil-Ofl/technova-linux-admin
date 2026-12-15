@@ -14,58 +14,64 @@ Pass condition: no syntax errors and exit status `0`.
 
 ```bash
 sudo ./scripts/setup_users_groups.sh
-getent group employees it hr finance marketing
-id technova_it01
-id technova_it02
-id technova_hr01
-id technova_finance01
-id technova_marketing01
+getent group employees frontend backend ai devops design
+id sara
+id ahmed
+id nour
+id omar
+id mariam
 ```
 
-Pass condition: all five accounts exist; each is a member of `employees` and its correct department group.
+Pass condition: all five accounts exist; each is a member of `employees` and its correct team group:
 
-## 3. Verify department directories
+- `sara` → `frontend`
+- `ahmed` → `backend`
+- `nour` → `ai`
+- `omar` → `devops`
+- `mariam` → `design`
+
+## 3. Verify team directories
 
 ```bash
 stat -c '%A %a %U:%G %n' /srv/technova/*
 ```
 
-Pass condition: each directory is owned by `root:<department>`, has mode `2770`, and shows the setgid indicator (`s`) in the group permission bits.
+Pass condition: each directory is owned by `root:<team>`, has mode `2770`, and shows the setgid indicator (`s`) in the group permission bits.
 
 ## 4. Test allowed and denied access
 
-Set interactive passwords for the accounts used in the lab, then switch to an IT user:
+Set interactive passwords for the accounts used in the lab, then switch to Sara:
 
 ```bash
-sudo passwd technova_it01
-sudo passwd technova_hr01
-sudo -iu technova_it01
+sudo passwd sara
+sudo passwd ahmed
+sudo -iu sara
 ```
 
-As `technova_it01`, create a file in IT:
+As `sara`, create a file in the frontend workspace:
 
 ```bash
-touch /srv/technova/it/it-test.txt
-ls -l /srv/technova/it/it-test.txt
+touch /srv/technova/frontend/frontend-test.txt
+ls -l /srv/technova/frontend/frontend-test.txt
 ```
 
-Pass condition: an IT member can create the file; setgid normally makes its group `it`.
+Pass condition: a frontend member can create the file; setgid normally makes its group `frontend`.
 
-Try to list the HR directory as the IT user:
+Try to list the backend directory as Sara:
 
 ```bash
-ls /srv/technova/hr
+ls /srv/technova/backend
 ```
 
-Pass condition: access is denied. Exit and test as the HR user:
+Pass condition: access is denied. Exit and test as Ahmed:
 
 ```bash
 exit
-sudo -iu technova_hr01
-touch /srv/technova/hr/hr-test.txt
+sudo -iu ahmed
+touch /srv/technova/backend/backend-test.txt
 ```
 
-Pass condition: the HR member can create a file in the HR directory. Remove only the known test files after checking, using an account that owns them or `sudo rm` with the exact test-file paths. Avoid broad deletion commands.
+Pass condition: the backend member can create a file in the backend directory. Remove only the known test files after checking, using an account that owns them or `sudo rm` with exact test-file paths. Avoid broad deletion commands.
 
 ## 5. Check repeat-run behavior
 
@@ -73,8 +79,8 @@ Run the setup script again. Pass condition: it does not fail due to duplicate gr
 
 ## Suggested screenshots for the course submission
 
-1. `id` output for a user in each department.
-2. `getent group` output for the five groups.
+1. `id` output for all five users.
+2. `getent group` output for the common group and five team groups.
 3. `stat` output showing `2770` and directory ownership.
-4. Successful write access in a user's own department and denied access to a different department.
+4. Successful write access in a user's own team and denied access to a different team.
 5. A second successful run demonstrating repeatable setup behavior.

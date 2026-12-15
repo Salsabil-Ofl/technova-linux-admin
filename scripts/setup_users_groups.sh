@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Provision five training accounts and department groups for TechNova Solutions.
+# Provision five sample employee accounts and software-team groups for TechNova Solutions.
 # Run on Ubuntu as root: sudo ./scripts/setup_users_groups.sh
 set -Eeuo pipefail
 
@@ -14,12 +14,13 @@ command -v useradd >/dev/null || die "useradd is required."
 command -v groupadd >/dev/null || die "groupadd is required."
 command -v usermod >/dev/null || die "usermod is required."
 
-# Department group -> employee login names. These are training placeholders.
-declare -A DEPARTMENT_USERS=(
-  [it]="technova_it01 technova_it02"
-  [hr]="technova_hr01"
-  [finance]="technova_finance01"
-  [marketing]="technova_marketing01"
+# Team group -> sample employee login name.
+declare -A TEAM_USERS=(
+  [frontend]="sara"
+  [backend]="ahmed"
+  [ai]="nour"
+  [devops]="omar"
+  [design]="mariam"
 )
 
 ensure_group() {
@@ -33,45 +34,40 @@ ensure_group() {
 }
 
 ensure_group "$COMMON_GROUP"
-for department in "${!DEPARTMENT_USERS[@]}"; do
-  ensure_group "$department"
+for team in "${!TEAM_USERS[@]}"; do
+  ensure_group "$team"
 done
 
-for department in "${!DEPARTMENT_USERS[@]}"; do
-  read -r -a users <<< "${DEPARTMENT_USERS[$department]}"
-  for username in "${users[@]}"; do
-    if id "$username" >/dev/null 2>&1; then
-      log "User already exists: ${username}"
-    else
-      # Create a home directory and Bash login shell; use employees as the primary group.
-      # useradd does not set a password, so set one separately with passwd when needed.
-      useradd --create-home --shell /bin/bash --gid "$COMMON_GROUP" "$username"
-      log "Created user: ${username}"
-    fi
-    # -a preserves any existing supplementary groups; -G adds department access.
-    usermod --append --groups "$department" "$username"
-    log "Assigned ${username} to ${department}"
-  done
+for team in "${!TEAM_USERS[@]}"; do
+  username="${TEAM_USERS[$team]}"
+  if id "$username" >/dev/null 2>&1; then
+    log "User already exists: ${username}"
+  else
+    # Create a home directory and Bash login shell; use employees as the primary group.
+    # useradd does not set a password, so set one separately with passwd when needed.
+    useradd --create-home --shell /bin/bash --gid "$COMMON_GROUP" "$username"
+    log "Created user: ${username}"
+  fi
+  # -a preserves existing supplementary groups; -G adds the software-team group.
+  usermod --append --groups "$team" "$username"
+  log "Assigned ${username} to ${team}"
 done
 
-for department in "${!DEPARTMENT_USERS[@]}"; do
-  directory="${COMPANY_ROOT}/${department}"
-  install -d -o root -g "$department" -m 2770 "$directory"
-  log "Prepared ${directory} (owner root:${department}, mode 2770)"
+for team in "${!TEAM_USERS[@]}"; do
+  directory="${COMPANY_ROOT}/${team}"
+  install -d -o root -g "$team" -m 2770 "$directory"
+  log "Prepared ${directory} (owner root:${team}, mode 2770)"
 done
 
 printf '\nProvisioning summary (id output):\n'
-for department in "${!DEPARTMENT_USERS[@]}"; do
-  read -r -a users <<< "${DEPARTMENT_USERS[$department]}"
-  for username in "${users[@]}"; do
-    id "$username"
-  done
+for username in "${TEAM_USERS[@]}"; do
+  id "$username"
 done
 
 cat <<'NOTICE'
 
 Next steps:
-  1. Set individual passwords interactively, for example: sudo passwd technova_it01
+  1. Set individual passwords interactively, for example: sudo passwd sara
   2. Test access by switching users; do not put passwords in this script.
-  3. Review the security notes in docs/IMPLEMENTATION_AR.md.
+  3. Review docs/IMPLEMENTATION_EN.md for command and permissions notes.
 NOTICE

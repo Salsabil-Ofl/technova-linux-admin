@@ -1,25 +1,27 @@
-# TechNova Solutions — Linux User, Group, and Permissions Setup
+# TechNova Solutions — Linux Users, Groups, and Permissions
 
-An educational Ubuntu project that provisions **five sample employee accounts**, four department groups, and department directories with controlled Linux permissions. It includes a Bash automation script, an English command walkthrough, and practical tests.
+An educational Ubuntu project that provisions five sample employee accounts, five software-team groups, and team directories with controlled Linux permissions. It includes a Bash automation script, an English command walkthrough, and practical tests.
 
 > Review the script before running it. Run it manually on a disposable Ubuntu VM or training machine with `sudo`. It does not set passwords or run automatically. Do not use it in production without reviewing the account and access policies.
 
-## Sample accounts
+## Sample users and groups
 
-| Department | Group | Sample accounts |
+| Sample employee / login | Team group | Directory |
 |---|---|---|
-| Information Technology | `it` | `technova_it01`, `technova_it02` |
-| Human Resources | `hr` | `technova_hr01` |
-| Finance | `finance` | `technova_finance01` |
-| Marketing | `marketing` | `technova_marketing01` |
+| Ahmed — `ahmed` | `backend` | `/srv/technova/backend` |
+| Sara — `sara` | `frontend` | `/srv/technova/frontend` |
+| Nour — `nour` | `ai` | `/srv/technova/ai` |
+| Omar — `omar` | `devops` | `/srv/technova/devops` |
+| Mariam — `mariam` | `design` | `/srv/technova/design` |
 
-Each account has `employees` as its primary group and its department as a supplementary group. These are training placeholders, not real employee names.
+Each account has `employees` as its primary group and its team as a supplementary group. The names are fictional training examples, not actual employee identities.
 
 ## Project files
 
-- `scripts/setup_users_groups.sh` — creates groups and accounts, adds department memberships, and prepares shared department directories.
+- `scripts/setup_users_groups.sh` — creates groups and accounts, adds team memberships, and prepares shared team directories.
 - `docs/IMPLEMENTATION_EN.md` — explains the commands, permissions, code comments, implementation, and stricter alternatives.
 - `docs/TESTING_EN.md` — practical validation and permission-testing checklist.
+- `networking/` — separate Cisco Packet Tracer networking project and guide.
 
 ## Run on Ubuntu
 
@@ -36,24 +38,20 @@ The default directory root is `/srv/technova`. To use another location:
 sudo COMPANY_ROOT=/opt/technova ./scripts/setup_users_groups.sh
 ```
 
-Set passwords interactively according to the lab policy, for example `sudo passwd technova_it01`. Never commit passwords or other secrets.
+Set passwords interactively according to the lab policy, for example `sudo passwd sara`. Never commit passwords or other secrets.
 
 ## Verify
 
 ```bash
-getent group employees it hr finance marketing
-id technova_it01
-id technova_it02
-id technova_hr01
-id technova_finance01
-id technova_marketing01
+getent group employees frontend backend ai devops design
+id sara
+id ahmed
+id nour
+id omar
+id mariam
 stat -c '%A %a %U:%G %n' /srv/technova/*
 ```
 
-## Networking project
-
-The Cisco Packet Tracer project and its separate networking guide are in [`networking/`](networking/NETWORKING.md). The supplied `cisco1.pkt` file is included unchanged; inspect its actual topology in Packet Tracer before documenting device or addressing details.
-
 ## Scope note
 
-This repository implements the requested user/group administration and permissions portion. The attached course brief also asks for file operations, searching, backups, system monitoring, and screenshots. Those additional parts are not represented as completed by this repository.
+This repository implements user/group administration and permissions, plus a separate networking project. The attached course brief also asks for file operations, searching, backups, system monitoring, and screenshots. Those additional items are not represented as completed here.
